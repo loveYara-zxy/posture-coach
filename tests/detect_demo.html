@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>坐正 · 第 1 轮联调演示页</title>
+  <!--
+    第 1 轮联调用的临时演示页（任务 A4）：摄像头 → /api/detect → Canvas 画骨架。
+    正式单页面由成员 B 在 web/ 下实现，本文件仅用于验证后端接口可用。
+  -->
+  <style>
+    body { margin: 0; font-family: "Microsoft YaHei", sans-serif; background: #1b1f24; color: #e8eaed; }
+    main { max-width: 760px; margin: 24px auto; padding: 0 16px; }
+    h1 { font-size: 20px; }
+    .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #000; border-radius: 12px; overflow: hidden; }
+    video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    video { transform: scaleX(-1); }          /* 前置摄像头镜像显示 */
+    canvas { pointer-events: none; }          /* 坐标已在 JS 里镜像翻转 */
+    #status { margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: #262b33; font-size: 14px; }
+    #status.bad { background: #4a1f1f; }
+    #status.ok { background: #1f3d2b; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>坐正 · 第 1 轮联调（摄像头 → /api/detect → 画骨架）</h1>
+  <div class="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="canvas"></canvas>
+  </div>
+  <div id="status">正在打开摄像头…</div>
+</main>
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const statusBox = document.getElementById("status");
+
+// 第 1 轮只画上半身连线（下标见 docs/api.md 第 5 节）
+const CONNECTIONS = [
+  [0, 1], [1, 2], [2, 3], [3, 7], [0, 4], [4, 5], [5, 6], [6, 8], [9, 10],
+  [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24],
+];
+const KEY_POINTS = [0, 7, 8, 11, 12, 23, 24];
+
+let lastLandmarks = [];
+let busy = false;
+
+function setStatus(text, kind = "") {
+  statusBox.textContent = text;
+  statusBox.className = kind;
+}
+
+function draw() {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  ctx.clearRect(0, 0, w, h);
+  // 视频以 object-fit: cover 显示且水平镜像，这里按同样方式映射坐标
+  const vw = video.videoWidth || 1;
+  const vh = video.videoHeight || 1;
+  const scale = Math.max(w / vw, h / vh);
+  const dw = vw * scale;
+  const dh = vh * scale;
+  const ox = (w - dw) / 2;
+  const oy = (h - dh) / 2;
+  const px = (lm) => ox + (1 - lm.x) * dw; // 镜像
+  const py = (lm) => oy + lm.y * dh;
+
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#4ade80";
+  for (const [a, b] of CONNECTIONS) {
+    const la = lastLandmarks[a];
+    const lb = lastLandmarks[b];
+    if (!la || !lb) continue;
+    ctx.beginPath();
+    ctx.moveTo(px(la), py(la));
+    ctx.lineTo(px(lb), py(lb));
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#facc15";
+  for (const i of KEY_POINTS) {
+    const lm = lastLandmarks[i];
+    if (!lm) continue;
+    ctx.beginPath();
+    ctx.arc(px(lm), py(lm), 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+async function loop() {
+  if (busy || video.readyState < 2) return;
+  busy = true;
+  try {
+    const off = document.createElement("canvas");
+    off.width = 640;
+    off.height = Math.round(640 * video.videoHeight / video.videoWidth) || 480;
+    off.getContext("2d").drawImage(video, 0, 0, off.width, off.height);
+    const image = off.toDataURL("image/jpeg", 0.7);
+    const resp = await fetch("/api/detect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image }),
+    });
+    const data = await resp.json();
+    if (!data.ok) {
+      lastLandmarks = [];
+      setStatus("后端返回错误：" + data.error, "bad");
+    } else if (!data.present) {
+      lastLandmarks = [];
+      setStatus("画面中未检测到人，请让上半身完整入镜");
+    } else {
+      lastLandmarks = data.landmarks;
+      const nose = data.landmarks[0];
+      setStatus(`检测到 ${data.landmarks.length} 个关键点 · 鼻 x=${nose.x.toFixed(3)} y=${nose.y.toFixed(3)}`, "ok");
+    }
+  } catch (err) {
+    lastLandmarks = [];
+    setStatus("无法连接后端，请确认 python run.py 正在运行", "bad");
+  } finally {
+    busy = false;
+    draw();
+  }
+}
+
+async function start() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: 640, height: 480, facingMode: "user" },
+      audio: false,
+    });
+    video.srcObject = stream;
+    setInterval(loop, 150);
+  } catch (err) {
+    setStatus("无法打开摄像头：" + err.name + "（请检查权限或设备）", "bad");
+  }
+}
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 虚拟环境
+.venv/
+venv/
+
+# 运行时数据与模型（不入库）
+data/*
+models/*
+!data/.gitkeep
+!models/.gitkeep
+
+# 本地工具与编辑器
+.ruff_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
