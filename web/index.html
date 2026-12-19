@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>坐正 · 实时体态检测</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./app.js"></script>
+<header><b><i>✓</i> 坐正</b><span>体态健康助手</span></header>
+<main>
+  <h1>实时体态检测</h1>
+  <section>
+    <div id="stage">
+      <video muted playsinline></video>
+      <canvas></canvas>
+      <div id="intro">
+        <svg viewBox="0 0 240 190" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <path d="M43 51V26h25m104 0h25v25M43 138v25h25m104 0h25v-25"/>
+          <circle cx="120" cy="66" r="29" fill="#d0eee3"/>
+          <path d="M63 157v-21q0-30 57-30t57 30v21" fill="#d0eee3"/>
+          <path d="M79 127h82M120 106v47" stroke-dasharray="4 6"/>
+          <circle cx="79" cy="127" r="6" fill="white"/><circle cx="161" cy="127" r="6" fill="white"/>
+        </svg>
+        <strong>将头部和双肩放在画面中央</strong>
+      </div>
+    </div>
+    <aside>
+      <h2>检测状态</h2>
+      <p id="status" role="status">摄像头未开启</p>
+      <div class="row">人体关键点 <b id="count">—</b></div>
+      <label class="row">镜像预览 <input type="checkbox" id="mirror" checked></label>
+      <label class="row">显示骨架 <input type="checkbox" id="bones" checked></label>
+      <button type="button">开启摄像头</button>
+      <small>开启后，画面会逐帧发送给本站的检测服务。请在本机运行，结束后点击停止。</small>
+    </aside>
+  </section>
+</main>
+</html>
