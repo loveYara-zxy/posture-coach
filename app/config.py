@@ -45,6 +45,18 @@ METRIC_LABELS: dict[str, str] = {
     "shoulder_tilt": "高低肩",
 }
 
+# 几何下限：肩宽 / 躯干长度小于该值时对应指标视为不可用（available=false）
+MIN_SHOULDER_WIDTH: float = 0.02
+MIN_TORSO_LENGTH: float = 0.02
+
+# 灵敏度倍数：/api/detect 请求的 sensitivity 字段，生效阈值 = 基准阈值 × 倍数
+SENSITIVITY_FACTORS: dict[str, float] = {
+    "low": 1.5,
+    "medium": 1.0,
+    "high": 0.7,
+}
+DEFAULT_SENSITIVITY: str = "medium"
+
 # ---------- 评分 ----------
 # 100 分起，每个不良项按权重扣分，最低 0 分；权重之和为 100
 SCORE_WEIGHTS: dict[str, int] = {
