@@ -1,5 +1,6 @@
 # 「坐正」体态健康助手 —— Python 3.12 依赖（Windows 实测版本，2026-12-16）
 # 安装：python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
+# 模型：pip 装完后执行 python scripts/fetch_model.py 下载 pose_landmarker_lite.task 到 models/
 # 注意：mediapipe 自 1.0 起移除了 mp.solutions，本项目统一使用 Tasks API（PoseLandmarker）
 
 Flask==3.1.3
