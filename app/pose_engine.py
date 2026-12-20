@@ -11,6 +11,7 @@ import binascii
 import re
 import threading
 from dataclasses import dataclass
+from pathlib import Path
 
 import cv2
 import mediapipe as mp
@@ -72,7 +73,7 @@ def decode_base64_image(data: str) -> np.ndarray:
 class PoseEngine:
     """PoseLandmarker 的线程安全封装（IMAGE 模式，逐帧独立推理）。"""
 
-    def __init__(self, model_path: str | None = None) -> None:
+    def __init__(self, model_path: str | Path | None = None) -> None:
         """加载模型并创建 PoseLandmarker；模型文件缺失时抛出 FileNotFoundError。"""
         path = config.MODEL_PATH if model_path is None else model_path
         if not path.is_file():

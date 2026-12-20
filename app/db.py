@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Mapping
+from datetime import datetime
 from pathlib import Path
 
 from . import config
@@ -220,5 +221,62 @@ def insert_alert(
                 (session_id, ts, kind, metric, message),
             )
         return int(cur.lastrowid)
+    finally:
+        conn.close()
+
+
+def get_today_stats(
+    date: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict[str, object]:
+    """统计指定日期（默认今天，服务器本地时间）的检测时长、良好率与提醒次数。
+
+    口径见 docs/api.md v1.0 第 2.5 节：
+    - detect_seconds：当日（按 started_at 本地日期）所有会话时长之和（秒），进行中的算到当前；
+    - good_ratio：当日 posture_logs 中 status="good" 占比，保留 3 位小数，无记录为 0.0；
+    - alert_count：当日 alerts 表记录数（体态提醒与久坐提醒都计入）。
+
+    参数:
+        date: 日期字符串 YYYY-MM-DD；None 表示今天。
+        db_path: 可选数据库路径，默认 config.DB_PATH。
+    返回:
+        含 date / detect_seconds / good_ratio / alert_count 的字典。
+    """
+    today = datetime.now().strftime("%Y-%m-%d") if date is None else date
+    now = datetime.now()
+    conn = get_connection(db_path)
+    try:
+        rows = conn.execute(
+            "SELECT started_at, ended_at FROM sessions WHERE substr(started_at, 1, 10) = ?",
+            (today,),
+        ).fetchall()
+        detect_seconds = 0
+        for row in rows:
+            try:
+                start = datetime.fromisoformat(row["started_at"])
+                end = now if row["ended_at"] is None else datetime.fromisoformat(row["ended_at"])
+            except (TypeError, ValueError):
+                continue
+            detect_seconds += max(0, int((end - start).total_seconds()))
+
+        counts = conn.execute(
+            "SELECT COUNT(*) AS total, "
+            "COALESCE(SUM(CASE WHEN status = 'good' THEN 1 ELSE 0 END), 0) AS good "
+            "FROM posture_logs WHERE substr(ts, 1, 10) = ?",
+            (today,),
+        ).fetchone()
+        total = int(counts["total"])
+        good = int(counts["good"])
+        good_ratio = round(good / total, 3) if total else 0.0
+
+        alert_row = conn.execute(
+            "SELECT COUNT(*) AS n FROM alerts WHERE substr(ts, 1, 10) = ?", (today,)
+        ).fetchone()
+        return {
+            "date": today,
+            "detect_seconds": int(detect_seconds),
+            "good_ratio": good_ratio,
+            "alert_count": int(alert_row["n"]),
+        }
     finally:
         conn.close()
