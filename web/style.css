@@ -10,15 +10,53 @@ section{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px;align-it
 #stage{position:relative;aspect-ratio:4/3;background:radial-gradient(ellipse,#fafffd,#deeee8);color:#257665}
 video,canvas,#intro{position:absolute;inset:0;width:100%;height:100%}
 video{object-fit:fill}
-#mirror,#bones{width:21px;height:21px;accent-color:#08715d;cursor:pointer}
+#mirror,#bones,#sound{width:21px;height:21px;accent-color:#08715d;cursor:pointer}
 #intro:not([hidden]){display:grid;justify-items:center;align-content:center}
 svg{width:40%;max-width:260px}
 aside{padding:25px;background:white}
 h2{margin:0;font-size:20px}
 p{background:#e7f6ef;color:#116350;border-radius:10px;padding:12px;font-size:15px}
-.row{display:flex;justify-content:space-between;padding:15px 0;border-bottom:1px solid #edf2ef}
+.row{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid #edf2ef}
+
+/* 指标面板 */
+.panel{border:1px solid #e2ece8;border-radius:14px;padding:14px 16px;margin:16px 0}
+.panel-title{font-size:14px;color:#56716b;margin-bottom:8px}
+.metric{display:flex;align-items:center;gap:10px;padding:7px 0}
+.metric .m-name{flex:1}
+.metric .m-value{font-variant-numeric:tabular-nums;color:#173931}
+.dot{width:12px;height:12px;border-radius:50%;background:#c3d6d0;flex:none}
+.metric.good .dot{background:#28a07a}
+.metric.bad .dot{background:#d9483f}
+.metric.bad .m-value{color:#d9483f;font-weight:600}
+
+/* 评分 */
+.score-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #edf2ef}
+#score{font-size:30px;font-variant-numeric:tabular-nums;color:#116350}
+#score.bad{color:#d9483f}
+
 button{width:100%;background:#076d59;color:white;padding:14px;font:inherit;border:none;border-radius:12px;margin:24px 0 14px;cursor:pointer}
 button:hover{background:#035344}
 button.active{background:#943c35}
+button:disabled{background:#9db9b1;cursor:not-allowed}
+
+/* 提醒横幅 */
+#alert{position:absolute;left:16px;right:16px;top:16px;display:flex;gap:10px;align-items:center;
+  background:#fbe9e7;color:#9c2b24;border:1px solid #f3b3ad;border-radius:12px;padding:12px 16px;font-size:15px;z-index:3}
+#alert[hidden]{display:none}
+
+/* 校准遮罩 */
+#calib{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;gap:10px;
+  background:rgba(244,247,246,.92);z-index:4;text-align:center}
+#calib[hidden]{display:none}
+#calib-dot{width:64px;height:64px;border-radius:50%;background:#076d59;color:white;display:grid;
+  place-items:center;font-size:30px;font-weight:700}
+#calib p{background:transparent;color:#56716b;padding:0}
+
+/* 今日统计 */
+.stats-title{font-size:14px;color:#56716b;margin:18px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{border:1px solid #e2ece8;border-radius:12px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px}
 small{display:block}
 @media(max-width:800px){section{grid-template-columns:1fr}main{margin:22px auto}aside{padding:18px}.row{padding:9px 0}}
