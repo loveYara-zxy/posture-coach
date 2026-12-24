@@ -22,14 +22,52 @@
         </svg>
         <strong>将头部和双肩放在画面中央</strong>
       </div>
+      <div id="alert" hidden>
+        <b>⚠ 姿势提醒</b><span id="alert-reason"></span>
+      </div>
+      <div id="calib" hidden>
+        <strong id="calib-title">请端正坐好</strong>
+        <div id="calib-dot">3</div>
+        <p id="calib-tip">保持头部和双肩端正，不要移动</p>
+      </div>
     </div>
     <aside>
       <h2>检测状态</h2>
       <p id="status" role="status">摄像头未开启</p>
       <div class="row">人体关键点 <b id="count">—</b></div>
+
+      <div class="panel" id="metrics-panel">
+        <div class="panel-title">体态指标</div>
+        <div class="metric" data-key="head_forward">
+          <span class="dot"></span><span class="m-name">头前伸/低头</span><span class="m-value">—</span>
+        </div>
+        <div class="metric" data-key="torso_lean">
+          <span class="dot"></span><span class="m-name">驼背/前倾</span><span class="m-value">—</span>
+        </div>
+        <div class="metric" data-key="shoulder_tilt">
+          <span class="dot"></span><span class="m-name">高低肩</span><span class="m-value">—</span>
+        </div>
+      </div>
+
+      <div class="score-row">
+        <span>健康评分</span><b id="score">—</b>
+      </div>
+      <div class="row">久坐时长 <b id="sit-minutes">0 分钟</b></div>
+
+      <button type="button" id="calibrate" disabled>一键校准</button>
+
+      <label class="row">提示音 <input type="checkbox" id="sound" checked></label>
       <label class="row">镜像预览 <input type="checkbox" id="mirror" checked></label>
       <label class="row">显示骨架 <input type="checkbox" id="bones" checked></label>
-      <button type="button">开启摄像头</button>
+
+      <div class="stats-title">今日统计</div>
+      <div class="stats">
+        <div class="stat"><b id="stat-minutes">—</b><span>检测时长(分)</span></div>
+        <div class="stat"><b id="stat-good">—</b><span>良好率</span></div>
+        <div class="stat"><b id="stat-alerts">—</b><span>提醒次数</span></div>
+      </div>
+
+      <button type="button" id="main-btn">开启摄像头</button>
       <small>开启后，画面会逐帧发送给本站的检测服务。请在本机运行，结束后点击停止。</small>
     </aside>
   </section>
