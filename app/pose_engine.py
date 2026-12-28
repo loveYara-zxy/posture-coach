@@ -81,7 +81,9 @@ class PoseEngine:
                 f"未找到姿态模型文件：{path}。请先运行模型下载脚本获取 pose_landmarker_lite.task"
             )
         options = vision.PoseLandmarkerOptions(
-            base_options=BaseOptions(model_asset_path=str(path)),
+            # Windows 上 MediaPipe 的 C++ 层打不开含中文的路径（例如本项目的“python大作业”目录），
+            # 改为把模型读成字节传入 model_asset_buffer，路径里有没有中文都能加载。
+            base_options=BaseOptions(model_asset_buffer=path.read_bytes()),
             running_mode=vision.RunningMode.IMAGE,
             num_poses=1,
             min_pose_detection_confidence=config.MIN_POSE_DETECTION_CONFIDENCE,

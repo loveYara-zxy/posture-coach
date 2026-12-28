@@ -1,7 +1,7 @@
 """SQLite 存取与今日统计（成员C，任务 C2 / C3）。
 
 第 1 轮（C2）：三张表（sessions 会话、posture_logs 检测记录、alerts 提醒）的建表与写入函数。
-第 2 轮（C3）：今日统计函数与 GET /api/stats/today（另行补充）。
+第 2 轮（C3）：今日统计函数 get_today_stats；对外接口为 app/routes.py 的 GET /api/stats/today。
 表结构与字段口径与 docs/api.md v1.0 对齐；数据库文件默认在 data/posture.db（不入库）。
 """
 
